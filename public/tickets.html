@@ -35,7 +35,7 @@
           <a class="btn btn-primary" href="new-ticket.html">+ New Ticket</a>
         </div>
 
-        <form class="filters" role="search" aria-label="Filter tickets">
+        <form class="filters" id="ticket-filters" role="search" aria-label="Filter tickets">
           <div class="field">
             <label for="search">Search</label>
             <input class="control" id="search" type="search" placeholder="Search ticket # or email">
@@ -45,7 +45,9 @@
             <select class="control" id="status">
               <option>All statuses</option>
               <option>Open</option>
-              <option>In progress</option>
+              <option>In Progress</option>
+              <option>Pending</option>
+              <option>Resolved</option>
               <option>Closed</option>
             </select>
           </div>
@@ -76,17 +78,174 @@
                   <th scope="col">Created</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td colspan="6">No tickets to display.</td>
-                </tr>
+              <tbody id="tickets-body">
+                <tr><td colspan="6">Loading tickets...</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="table-footer">No tickets available.</p>
+          <div class="table-footer" id="tickets-footer">Loading tickets...</div>
         </section>
       </main>
     </div>
   </div>
+
+  <script>
+    (function () {
+      var filterForm = document.getElementById('ticket-filters');
+      var searchInput = document.getElementById('search');
+      var statusSelect = document.getElementById('status');
+      var typeSelect = document.getElementById('type');
+      var tableBody = document.getElementById('tickets-body');
+      var footer = document.getElementById('tickets-footer');
+      var page = 1;
+      var totalPages = 1;
+      var debounceTimer;
+
+      function escapeText(value) {
+        return String(value == null ? '' : value);
+      }
+
+      function formatDate(value) {
+        if (!value) return '—';
+        var date = new Date(value);
+        return isNaN(date.getTime()) ? '—' : date.toLocaleString();
+      }
+
+      function makeCell(text) {
+        var cell = document.createElement('td');
+        cell.textContent = escapeText(text);
+        return cell;
+      }
+
+      function renderTickets(tickets) {
+        tableBody.replaceChildren();
+
+        if (!tickets.length) {
+          var emptyRow = document.createElement('tr');
+          var emptyCell = document.createElement('td');
+          emptyCell.colSpan = 6;
+          emptyCell.textContent = 'No tickets to display.';
+          emptyRow.appendChild(emptyCell);
+          tableBody.appendChild(emptyRow);
+          return;
+        }
+
+        tickets.forEach(function (ticket) {
+          var row = document.createElement('tr');
+          var numberCell = document.createElement('td');
+          var link = document.createElement('a');
+          link.href = 'ticket-detail.html?id=' + encodeURIComponent(ticket.id);
+          link.textContent = ticket.ticket_number || ('TKT-' + ticket.id);
+          numberCell.appendChild(link);
+          row.appendChild(numberCell);
+          row.appendChild(makeCell(ticket.email));
+          row.appendChild(makeCell(ticket.type));
+          row.appendChild(makeCell(ticket.summary));
+
+          var statusCell = document.createElement('td');
+          var statusBadge = document.createElement('span');
+          statusBadge.className = 'badge ' +
+            (ticket.status === 'Open' ? 'badge-open' :
+             ticket.status === 'In Progress' ? 'badge-progress' :
+             ticket.status === 'Closed' ? 'badge-closed' : '');
+          statusBadge.textContent = ticket.status || '—';
+          statusCell.appendChild(statusBadge);
+          row.appendChild(statusCell);
+          row.appendChild(makeCell(formatDate(ticket.created_at)));
+          tableBody.appendChild(row);
+        });
+      }
+
+      async function loadTickets() {
+        footer.textContent = 'Loading tickets...';
+        var params = new URLSearchParams({ page: String(page), limit: '20' });
+        if (searchInput.value.trim()) params.set('search', searchInput.value.trim());
+        if (statusSelect.value && statusSelect.value !== 'All statuses') {
+          params.set('status', statusSelect.value);
+        }
+        if (typeSelect.value && typeSelect.value !== 'All types') {
+          params.set('type', typeSelect.value);
+        }
+
+        try {
+          var response = await fetch('/api/tickets?' + params.toString());
+          var result = await response.json();
+          if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Unable to load tickets.');
+          }
+
+          renderTickets(result.tickets || []);
+          var pagination = result.pagination || {};
+          totalPages = Math.max(1, pagination.totalPages || 1);
+          var total = Number(pagination.total || 0);
+          footer.replaceChildren();
+
+          var summary = document.createElement('span');
+          summary.textContent = total + (total === 1 ? ' ticket' : ' tickets') +
+            ' · Page ' + (pagination.page || page) + ' of ' + totalPages;
+          footer.appendChild(summary);
+
+          if (totalPages > 1) {
+            var previous = document.createElement('button');
+            previous.type = 'button';
+            previous.className = 'btn btn-secondary';
+            previous.textContent = 'Previous';
+            previous.disabled = page <= 1;
+            previous.addEventListener('click', function () {
+              if (page > 1) { page--; loadTickets(); }
+            });
+
+            var next = document.createElement('button');
+            next.type = 'button';
+            next.className = 'btn btn-secondary';
+            next.textContent = 'Next';
+            next.disabled = page >= totalPages;
+            next.addEventListener('click', function () {
+              if (page < totalPages) { page++; loadTickets(); }
+            });
+
+            footer.appendChild(previous);
+            footer.appendChild(next);
+          }
+        } catch (error) {
+          tableBody.replaceChildren();
+          var row = document.createElement('tr');
+          var cell = document.createElement('td');
+          cell.colSpan = 6;
+          cell.textContent = error.message || 'Unable to load tickets.';
+          row.appendChild(cell);
+          tableBody.appendChild(row);
+          footer.textContent = 'Could not load tickets. Check the server connection and try again.';
+        }
+      }
+
+      filterForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        page = 1;
+        loadTickets();
+      });
+
+      statusSelect.addEventListener('change', function () {
+        page = 1;
+        loadTickets();
+      });
+
+      typeSelect.addEventListener('change', function () {
+        page = 1;
+        loadTickets();
+      });
+
+      searchInput.addEventListener('input', function () {
+        window.clearTimeout(debounceTimer);
+        debounceTimer = window.setTimeout(function () {
+          page = 1;
+          loadTickets();
+        }, 300);
+      });
+
+      loadTickets();
+    })();
+  </script>
+
 </body>
 </html>
