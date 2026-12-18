@@ -265,7 +265,7 @@
       }
 
       async function loadTicket() {
-        if (!ticketId || !/^\\d+$/.test(ticketId)) {
+        if (!ticketId || !/^\d+$/.test(ticketId)) {
           showLoadError('A valid ticket number is required in the page URL.');
           return;
         }
