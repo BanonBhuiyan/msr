@@ -152,9 +152,7 @@
           return displayDate(value);
         }
         if (['amount', 'amount_charged', 'correct_price', 'disputed_amount', 'surcharge'].includes(key)) {
-          return '
-</html>
- + Number(value).toFixed(2);
+          return String.fromCharCode(36) + Number(value).toFixed(2);
         }
         if (key === 'identity_verified') return value ? 'Yes' : 'No';
         return String(value);
