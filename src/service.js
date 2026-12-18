@@ -2,6 +2,7 @@
 'use strict';
 
 const controller = require('./controller');
+const emailClient = require('./email');
 
 /* --------------------------------------------------
    Ticket types
@@ -380,13 +381,68 @@ function validateNewTicket(input) {
 }
 
 /* --------------------------------------------------
+   Customer email notifications
+-------------------------------------------------- */
+
+async function sendTicketNotification(ticketId, recipientEmail, status) {
+    const ticketNumber = `TKT-${ticketId}`;
+    const subject = `Ticket Update – ${ticketNumber}`;
+    const body = `Your ticket has been updated.\n\nReference Number: ${ticketNumber}\n\nCurrent Status: ${status}`;
+
+    let emailRecord = null;
+
+    try {
+        emailRecord = await controller.createEmailRecord({
+            ticketId,
+            recipientEmail,
+            subject,
+            body
+        });
+    } catch (error) {
+        console.error('Unable to create email tracking record:', error.message);
+    }
+
+    try {
+        const result = await emailClient.sendEmail({
+            to: recipientEmail,
+            subject,
+            text: body
+        });
+
+        if (emailRecord) {
+            await controller.updateEmailRecord(emailRecord.id, {
+                status: 'sent',
+                providerMessageId: result.id
+            });
+        }
+    } catch (error) {
+        console.error(`Ticket notification failed for ${ticketNumber}:`, error.message);
+
+        if (emailRecord) {
+            try {
+                await controller.updateEmailRecord(emailRecord.id, {
+                    status: 'failed',
+                    errorMessage: error.message.slice(0, 2000)
+                });
+            } catch (trackingError) {
+                console.error('Unable to update failed email record:', trackingError.message);
+            }
+        }
+    }
+}
+
+/* --------------------------------------------------
    Create ticket
 -------------------------------------------------- */
 
 async function createTicket(input) {
     const validatedData = validateNewTicket(input || {});
+    const ticket = await controller.createTicket(validatedData);
 
-    return controller.createTicket(validatedData);
+    // Email failure must not undo a successfully created ticket.
+    await sendTicketNotification(ticket.id, validatedData.email, 'Open');
+
+    return ticket;
 }
 
 
@@ -485,7 +541,17 @@ async function updateTicketStatus(idValue, input = {}) {
         throw new ValidationError(['Choose a valid ticket status.']);
     }
 
-    return controller.updateTicketStatus(id, status, 'Admin');
+    const result = await controller.updateTicketStatus(id, status, 'Admin');
+
+    if (result && result.changed) {
+        const ticket = await controller.getTicketById(id);
+
+        if (ticket) {
+            await sendTicketNotification(id, ticket.email, result.status);
+        }
+    }
+
+    return result;
 }
 
 async function addProgressNote(idValue, input = {}) {
