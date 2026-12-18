@@ -30,75 +30,325 @@
         <a class="back-link" href="tickets.html">← Back to tickets</a>
 
         <div class="page-header">
-          <h1 class="page-title">Ticket details</h1>
-          <span class="badge badge-progress">Status</span>
+          <h1 class="page-title" id="page-title">Ticket details</h1>
+          <span class="badge badge-progress" id="ticket-status-badge">Loading...</span>
         </div>
 
         <div class="detail-layout">
           <div class="stack">
             <section class="card" aria-labelledby="details-title">
               <h2 class="card-title" id="details-title">Ticket details</h2>
-              <dl class="kv">
-                <div class="kv-row"><dt>Email address</dt><dd></dd></div>
-                <div class="kv-row"><dt>Type</dt><dd></dd></div>
-                <div class="kv-row"><dt>Status</dt><dd></dd></div>
-                <div class="kv-row"><dt>Case open date</dt><dd></dd></div>
-                <div class="kv-row"><dt>Summary</dt><dd></dd></div>
-                <div class="kv-row"><dt>Identity verified</dt><dd></dd></div>
-              </dl>
+              <dl class="kv" id="common-details"></dl>
 
-              <div class="detail-group">
-                <h3>Stop recurring payment details</h3>
-                <dl class="kv">
-                  <div class="kv-row"><dt>Account ID</dt><dd></dd></div>
-                  <div class="kv-row"><dt>Merchant name</dt><dd></dd></div>
-                  <div class="kv-row"><dt>Payment amount</dt><dd></dd></div>
-                  <div class="kv-row"><dt>Frequency</dt><dd></dd></div>
-                  <div class="kv-row"><dt>Next expected charge</dt><dd></dd></div>
-                </dl>
-              </div>
+              <div class="detail-group" id="type-details"></div>
 
-              <div class="description">
-                <h3>Notes</h3>
-                <p></p>
-              </div>
+              <div class="description" id="original-notes"></div>
             </section>
 
             <section class="card" aria-labelledby="activity-title">
               <h2 class="card-title" id="activity-title">Activity</h2>
-              <ol class="timeline"></ol>
+              <ol class="timeline" id="activity-timeline"></ol>
             </section>
           </div>
 
           <div class="stack">
             <section class="card" aria-labelledby="update-title">
               <h2 class="card-title" id="update-title">Update ticket</h2>
-              <form class="form" action="#" method="post">
+              <form class="form" id="update-ticket-form" action="#" method="post">
                 <div class="field">
                   <label for="status">Status</label>
                   <select class="control" id="status" name="status">
                     <option value="">Select status</option>
                     <option>Open</option>
-                    <option>In progress</option>
-                    <option>Closed</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Resolved">Resolved</option>
+                    <option value="Closed">Closed</option>
                   </select>
                 </div>
                 <div class="field">
                   <label for="note">Progress note</label>
                   <textarea class="control" id="note" name="note" placeholder="Add an update for this ticket"></textarea>
                 </div>
-                <button class="btn btn-primary btn-block" type="submit">Save update</button>
+                <p id="update-message" role="alert" hidden></p>
+                <button class="btn btn-primary btn-block" id="save-update" type="submit">Save update</button>
               </form>
             </section>
 
             <section class="card" aria-labelledby="emails-title">
               <h2 class="card-title" id="emails-title">Customer emails</h2>
-              <ul class="email-list"></ul>
+              <ul class="email-list" id="customer-emails"></ul>
             </section>
           </div>
         </div>
       </main>
     </div>
   </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var ticketId = params.get('id');
+      var pageTitle = document.getElementById('page-title');
+      var statusBadge = document.getElementById('ticket-status-badge');
+      var commonDetails = document.getElementById('common-details');
+      var typeDetails = document.getElementById('type-details');
+      var originalNotes = document.getElementById('original-notes');
+      var timeline = document.getElementById('activity-timeline');
+      var emailList = document.getElementById('customer-emails');
+      var updateForm = document.getElementById('update-ticket-form');
+      var statusInput = document.getElementById('status');
+      var noteInput = document.getElementById('note');
+      var updateMessage = document.getElementById('update-message');
+      var saveButton = document.getElementById('save-update');
+      var currentTicket;
+
+      var detailLabels = {
+        account_id: 'Account ID',
+        card_status: 'Card status',
+        transaction_id: 'Transaction ID',
+        transaction_date: 'Transaction date',
+        amount_charged: 'Amount charged',
+        correct_price: 'Correct price',
+        surcharge: 'Surcharge',
+        disputed_amount: 'Disputed amount',
+        reason: 'Reason',
+        merchant_name: 'Merchant name',
+        cancel_date: 'Date customer cancelled',
+        amount: 'Payment amount',
+        frequency: 'Frequency',
+        next_charge_date: 'Next expected charge',
+        check_number: 'Check number',
+        payee_name: 'Payee name',
+        date_written: 'Date written',
+        check_cleared: 'Check already cleared',
+        transfer_type: 'Transfer type',
+        recipient_account_id: 'Recipient account ID',
+        confirmation_number: 'Confirmation number',
+        issue: 'Transfer issue'
+      };
+
+      function addRow(container, label, value) {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'kv-row';
+        var term = document.createElement('dt');
+        term.textContent = label;
+        var description = document.createElement('dd');
+        description.textContent = value == null || value === '' ? '—' : String(value);
+        wrapper.appendChild(term);
+        wrapper.appendChild(description);
+        container.appendChild(wrapper);
+      }
+
+      function displayDate(value) {
+        if (!value) return '—';
+        var date = new Date(value);
+        return isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+      }
+
+      function displayValue(key, value) {
+        if (value == null || value === '') return '—';
+        if (key.toLowerCase().includes('date') || key.endsWith('_at')) {
+          return displayDate(value);
+        }
+        if (['amount', 'amount_charged', 'correct_price', 'disputed_amount', 'surcharge'].includes(key)) {
+          return '
+</html>
+ + Number(value).toFixed(2);
+        }
+        if (key === 'identity_verified') return value ? 'Yes' : 'No';
+        return String(value);
+      }
+
+      function badgeClass(status) {
+        if (status === 'Open') return 'badge-open';
+        if (status === 'In Progress' || status === 'Pending') return 'badge-progress';
+        if (status === 'Closed') return 'badge-closed';
+        if (status === 'Resolved') return 'badge-ok';
+        return '';
+      }
+
+      function renderTicket(ticket) {
+        currentTicket = ticket;
+        pageTitle.textContent = ticket.ticket_number || ('TKT-' + ticket.id) + ' · Ticket details';
+        document.title = (ticket.ticket_number || ('TKT-' + ticket.id)) + ' · MSR Console';
+        statusBadge.textContent = ticket.status;
+        statusBadge.className = 'badge ' + badgeClass(ticket.status);
+
+        commonDetails.replaceChildren();
+        addRow(commonDetails, 'Email address', ticket.email);
+        addRow(commonDetails, 'Type', ticket.type);
+        addRow(commonDetails, 'Status', ticket.status);
+        addRow(commonDetails, 'Case open date', displayDate(ticket.created_at));
+        addRow(commonDetails, 'Summary', ticket.summary);
+        addRow(commonDetails, 'Identity verified', ticket.identity_verified ? 'Yes' : 'No');
+
+        typeDetails.replaceChildren();
+        var typeHeading = document.createElement('h3');
+        typeHeading.textContent = ticket.type + ' details';
+        typeDetails.appendChild(typeHeading);
+        var detailsList = document.createElement('dl');
+        detailsList.className = 'kv';
+        Object.keys(ticket.details || {}).forEach(function (key) {
+          if (detailLabels[key]) addRow(detailsList, detailLabels[key], displayValue(key, ticket.details[key]));
+        });
+        if (!detailsList.children.length) {
+          addRow(detailsList, 'Details', 'No additional details available.');
+        }
+        typeDetails.appendChild(detailsList);
+
+        originalNotes.replaceChildren();
+        var notesHeading = document.createElement('h3');
+        notesHeading.textContent = 'Notes';
+        var notesText = document.createElement('p');
+        notesText.textContent = ticket.notes || 'No original notes.';
+        originalNotes.appendChild(notesHeading);
+        originalNotes.appendChild(notesText);
+
+        renderActivity(ticket.activity || []);
+        renderEmails(ticket.emails || []);
+
+        statusInput.value = ticket.status;
+        if (ticket.status === 'Closed') {
+          statusInput.disabled = true;
+          noteInput.disabled = true;
+          saveButton.disabled = true;
+        } else {
+          statusInput.disabled = false;
+          noteInput.disabled = false;
+          saveButton.disabled = false;
+        }
+      }
+
+      function renderActivity(items) {
+        timeline.replaceChildren();
+        if (!items.length) {
+          var empty = document.createElement('li');
+          empty.textContent = 'No activity recorded.';
+          timeline.appendChild(empty);
+          return;
+        }
+        items.forEach(function (item) {
+          var entry = document.createElement('li');
+          var heading = document.createElement('strong');
+          heading.textContent = item.description || item.action_type || 'Activity';
+          var metadata = document.createElement('p');
+          metadata.textContent = (item.actor_name || 'Admin') + ' · ' + displayDate(item.created_at);
+          entry.appendChild(heading);
+          entry.appendChild(metadata);
+          timeline.appendChild(entry);
+        });
+      }
+
+      function renderEmails(items) {
+        emailList.replaceChildren();
+        if (!items.length) {
+          var empty = document.createElement('li');
+          empty.textContent = 'No customer email records.';
+          emailList.appendChild(empty);
+          return;
+        }
+        items.forEach(function (item) {
+          var entry = document.createElement('li');
+          var subject = document.createElement('strong');
+          subject.textContent = item.subject;
+          var recipient = document.createElement('p');
+          recipient.textContent = 'To: ' + item.recipient_email;
+          var delivery = document.createElement('p');
+          delivery.textContent = 'Delivery status: ' + item.delivery_status;
+          var created = document.createElement('p');
+          created.textContent = 'Recorded: ' + displayDate(item.created_at);
+          entry.appendChild(subject);
+          entry.appendChild(recipient);
+          entry.appendChild(delivery);
+          entry.appendChild(created);
+          emailList.appendChild(entry);
+        });
+      }
+
+      async function loadTicket() {
+        if (!ticketId || !/^\\d+$/.test(ticketId)) {
+          showLoadError('A valid ticket number is required in the page URL.');
+          return;
+        }
+        try {
+          var response = await fetch('/api/tickets/' + encodeURIComponent(ticketId));
+          var result = await response.json();
+          if (!response.ok || !result.success) {
+            throw new Error(result.message || 'Unable to load this ticket.');
+          }
+          renderTicket(result.ticket);
+        } catch (error) {
+          showLoadError(error.message || 'Unable to load this ticket.');
+        }
+      }
+
+      function showLoadError(message) {
+        commonDetails.replaceChildren();
+        var row = document.createElement('div');
+        row.className = 'kv-row';
+        var term = document.createElement('dt');
+        term.textContent = 'Error';
+        var description = document.createElement('dd');
+        description.textContent = message;
+        row.appendChild(term);
+        row.appendChild(description);
+        commonDetails.appendChild(row);
+        statusBadge.textContent = 'Unavailable';
+        statusBadge.className = 'badge badge-closed';
+      }
+
+      updateForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        if (!currentTicket) return;
+
+        updateMessage.hidden = true;
+        updateMessage.textContent = '';
+        saveButton.disabled = true;
+
+        try {
+          if (statusInput.value !== currentTicket.status) {
+            var statusResponse = await fetch('/api/tickets/' + encodeURIComponent(ticketId) + '/status', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ status: statusInput.value })
+            });
+            var statusResult = await statusResponse.json();
+            if (!statusResponse.ok || !statusResult.success) {
+              throw new Error(statusResult.message || 'Unable to update ticket status.');
+            }
+          }
+
+          if (noteInput.value.trim()) {
+            var noteResponse = await fetch('/api/tickets/' + encodeURIComponent(ticketId) + '/notes', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ note: noteInput.value.trim() })
+            });
+            var noteResult = await noteResponse.json();
+            if (!noteResponse.ok || !noteResult.success) {
+              throw new Error(noteResult.message || 'Unable to save progress note.');
+            }
+          }
+
+          if (statusInput.value === currentTicket.status && !noteInput.value.trim()) {
+            throw new Error('Change the status or enter a progress note before saving.');
+          }
+
+          noteInput.value = '';
+          await loadTicket();
+          updateMessage.textContent = 'Ticket update saved successfully.';
+          updateMessage.hidden = false;
+        } catch (error) {
+          updateMessage.textContent = error.message || 'Unable to save ticket update.';
+          updateMessage.hidden = false;
+          saveButton.disabled = false;
+        }
+      });
+
+      loadTicket();
+    })();
+  </script>
+
 </body>
 </html>
