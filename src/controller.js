@@ -1,103 +1,197 @@
 'use strict';
 
-/**
- * HTTP controller = request/response only. It reads input from the request,
- * calls service.js, and turns the result (or error) into an HTTP response.
- * No business rules and no SQL live here.
- */
+const mysql = require('mysql2/promise');
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
-const service = require('./service');
+/* --------------------------------------------------
+   MySQL connection pool
+-------------------------------------------------- */
 
-// There is no login yet, so every action is attributed to the signed-in MSR
-// shown in the console header. Replace with req.user when auth is added.
-const actorName = (req) => (req.user && req.user.name) || 'Sarah Collins';
+const pool = mysql.createPool({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT) || 3306,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
+});
 
-/* GET /api/ticket-types  -> used to build the Type dropdown / filters */
-function getMeta(req, res) {
-  res.json({
-    types: service.TICKET_TYPES,
-    statuses: service.STATUSES,
-    pageSize: service.PAGE_SIZE,
-  });
+/* --------------------------------------------------
+   Ticket type to database table mapping
+
+   Table and column names are fixed internally.
+   User input is never used as a SQL identifier.
+-------------------------------------------------- */
+
+const ticketTables = {
+    'Fraud': {
+        table: 'fraud_details',
+        fields: [
+            'account_id',
+            'card_status',
+            'transaction_id',
+            'transaction_date',
+            'amount_charged',
+            'correct_price',
+            'surcharge'
+        ]
+    },
+
+    'Dispute – one-time transaction': {
+        table: 'dispute_one_time_details',
+        fields: [
+            'account_id',
+            'transaction_id',
+            'transaction_date',
+            'disputed_amount',
+            'reason'
+        ]
+    },
+
+    'Dispute – recurring transaction': {
+        table: 'dispute_recurring_details',
+        fields: [
+            'account_id',
+            'merchant_name',
+            'transaction_date',
+            'disputed_amount',
+            'reason',
+            'cancel_date'
+        ]
+    },
+
+    'Stop recurring payment': {
+        table: 'stop_recurring_details',
+        fields: [
+            'account_id',
+            'merchant_name',
+            'amount',
+            'frequency',
+            'next_charge_date'
+        ]
+    },
+
+    'Stop check payment': {
+        table: 'stop_check_details',
+        fields: [
+            'account_id',
+            'check_number',
+            'amount',
+            'payee_name',
+            'date_written',
+            'check_cleared',
+            'reason'
+        ]
+    },
+
+    'Transfer payment': {
+        table: 'transfer_details',
+        fields: [
+            'transfer_type',
+            'account_id',
+            'recipient_account_id',
+            'confirmation_number',
+            'amount',
+            'transaction_date',
+            'issue'
+        ]
+    }
+};
+
+/* --------------------------------------------------
+   Test database connection
+-------------------------------------------------- */
+
+async function testConnection() {
+    const connection = await pool.getConnection();
+
+    try {
+        await connection.ping();
+        return true;
+    } finally {
+        connection.release();
+    }
 }
 
-/* GET /api/tickets?q=&status=&type=&page= */
-async function list(req, res, next) {
-  try {
-    const { q, status, type, page } = req.query;
-    const result = await service.listTickets({
-      q: typeof q === 'string' ? q.trim() : '',
-      status: typeof status === 'string' ? status : '',
-      type: typeof type === 'string' ? type : '',
-      page: Number.parseInt(page, 10) || 1,
-    });
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
+/* --------------------------------------------------
+   Create ticket
+
+   1. Insert common information into tickets.
+   2. Get the generated ticket ID.
+   3. Insert specific information into the
+      corresponding details table.
+   4. Commit both inserts together.
+-------------------------------------------------- */
+
+async function createTicket(data) {
+    const connection = await pool.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        // Insert common ticket information.
+        const [ticketResult] = await connection.execute(
+            `INSERT INTO tickets
+                (email, type, summary, identity_verified, notes)
+             VALUES (?, ?, ?, ?, ?)`,
+            [
+                data.email,
+                data.type,
+                data.summary,
+                true,
+                data.notes
+            ]
+        );
+
+        const ticketId = ticketResult.insertId;
+
+        // Find the correct details table.
+        const ticketConfig = ticketTables[data.type];
+
+        if (!ticketConfig) {
+            throw new Error('Invalid ticket type.');
+        }
+
+        const columns = ['ticket_id', ...ticketConfig.fields];
+
+        const values = [
+            ticketId,
+            ...ticketConfig.fields.map(field =>
+                data.details[field] ?? null
+            )
+        ];
+
+        const placeholders = columns.map(() => '?').join(', ');
+
+        // Insert type-specific information.
+        await connection.execute(
+            `INSERT INTO ${ticketConfig.table}
+                (${columns.join(', ')})
+             VALUES (${placeholders})`,
+            values
+        );
+
+        await connection.commit();
+
+        return {
+            id: ticketId,
+            ticketNumber: `TKT-${ticketId}`
+        };
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+
+    } finally {
+        connection.release();
+    }
 }
 
-/* GET /api/tickets/:ticketNumber  (e.g. TKT-100245) */
-async function get(req, res, next) {
-  try {
-    res.json(await service.getTicket(req.params.ticketNumber));
-  } catch (err) {
-    next(err);
-  }
-}
-
-/* POST /api/tickets  (JSON or the form's urlencoded body) */
-async function create(req, res, next) {
-  try {
-    const created = await service.createTicket(req.body, actorName(req));
-    res.status(201).location(`/api/tickets/${created.ticketNumber}`).json(created);
-  } catch (err) {
-    next(err);
-  }
-}
-
-/* PATCH /api/tickets/:ticketNumber  body: { status, note } */
-async function update(req, res, next) {
-  try {
-    res.json(await service.updateTicket(req.params.ticketNumber, req.body, actorName(req)));
-  } catch (err) {
-    next(err);
-  }
-}
-
-/* GET /api/tickets/:ticketNumber/emails/:emailId */
-async function getEmail(req, res, next) {
-  try {
-    res.json(await service.getEmail(req.params.ticketNumber, req.params.emailId));
-  } catch (err) {
-    next(err);
-  }
-}
-
-/* GET /api/health */
-async function health(req, res) {
-  try {
-    await service.checkHealth();
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(503).json({ ok: false });
-  }
-}
-
-/* Maps service errors to HTTP responses. Mounted last in route.js. */
-// eslint-disable-next-line no-unused-vars
-function errorHandler(err, req, res, next) {
-  if (err instanceof service.ValidationError) {
-    return res.status(422).json({ error: err.message, errors: err.errors });
-  }
-  if (err instanceof service.NotFoundError) {
-    return res.status(404).json({ error: err.message });
-  }
-  if (err && err.type === 'entity.parse.failed') {
-    return res.status(400).json({ error: 'Request body is not valid JSON.' });
-  }
-  console.error(err);
-  res.status(500).json({ error: 'Something went wrong. Please try again.' });
-}
-
-module.exports = { getMeta, list, get, create, update, getEmail, health, errorHandler };
+module.exports = {
+    testConnection,
+    createTicket,
+    pool
+};
