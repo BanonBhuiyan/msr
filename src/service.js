@@ -389,8 +389,196 @@ async function createTicket(input) {
     return controller.createTicket(validatedData);
 }
 
+
+/* --------------------------------------------------
+   Validation for ticket management operations
+-------------------------------------------------- */
+
+const TICKET_STATUSES = [
+    'Open',
+    'In Progress',
+    'Pending',
+    'Resolved',
+    'Closed'
+];
+
+const EMAIL_DELIVERY_STATUSES = ['queued', 'sent', 'failed'];
+
+function validateTicketId(value) {
+    const id = Number(value);
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        throw new ValidationError(['Ticket ID must be a positive whole number.']);
+    }
+
+    return id;
+}
+
+function validateListFilters(input = {}) {
+    const errors = [];
+    const filters = {};
+
+    const page = input.page === undefined || input.page === ''
+        ? 1
+        : Number(input.page);
+    const limit = input.limit === undefined || input.limit === ''
+        ? 20
+        : Number(input.limit);
+
+    if (!Number.isInteger(page) || page < 1) {
+        errors.push('Page must be a positive whole number.');
+    } else {
+        filters.page = page;
+    }
+
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+        errors.push('Limit must be a whole number between 1 and 100.');
+    } else {
+        filters.limit = limit;
+    }
+
+    if (input.status) {
+        const status = str(input.status);
+        if (!TICKET_STATUSES.includes(status)) {
+            errors.push('Choose a valid ticket status.');
+        } else {
+            filters.status = status;
+        }
+    }
+
+    if (input.type) {
+        const type = str(input.type);
+        if (!TICKET_TYPES.includes(type)) {
+            errors.push('Choose a valid ticket type.');
+        } else {
+            filters.type = type;
+        }
+    }
+
+    if (input.search !== undefined && input.search !== null) {
+        const search = str(String(input.search));
+        if (search.length > 100) {
+            errors.push('Search text cannot exceed 100 characters.');
+        } else if (search) {
+            filters.search = search;
+        }
+    }
+
+    if (errors.length) throw new ValidationError(errors);
+    return filters;
+}
+
+async function getTickets(input = {}) {
+    return controller.getTickets(validateListFilters(input));
+}
+
+async function getTicketById(value) {
+    const id = validateTicketId(value);
+    return controller.getTicketById(id);
+}
+
+async function updateTicketStatus(idValue, input = {}) {
+    const id = validateTicketId(idValue);
+    const status = str(input.status);
+
+    if (!TICKET_STATUSES.includes(status)) {
+        throw new ValidationError(['Choose a valid ticket status.']);
+    }
+
+    return controller.updateTicketStatus(id, status, 'Admin');
+}
+
+async function addProgressNote(idValue, input = {}) {
+    const id = validateTicketId(idValue);
+    const note = str(input.note);
+
+    if (!note) {
+        throw new ValidationError(['Progress note is required.']);
+    }
+
+    if (note.length > 2000) {
+        throw new ValidationError(['Progress note cannot exceed 2000 characters.']);
+    }
+
+    return controller.addProgressNote(id, note, 'Admin');
+}
+
+async function createEmailRecord(idValue, input = {}) {
+    const ticketId = validateTicketId(idValue);
+    const recipientEmail = str(input.recipientEmail);
+    const subject = str(input.subject);
+    const body = str(input.body);
+    const errors = [];
+
+    if (
+        !recipientEmail ||
+        recipientEmail.length > 255 ||
+        !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipientEmail)
+    ) {
+        errors.push('Enter a valid recipient email address.');
+    }
+
+    if (!subject) {
+        errors.push('Email subject is required.');
+    } else if (subject.length > 255) {
+        errors.push('Email subject cannot exceed 255 characters.');
+    }
+
+    if (!body) {
+        errors.push('Email body is required.');
+    } else if (body.length > 10000) {
+        errors.push('Email body cannot exceed 10000 characters.');
+    }
+
+    if (errors.length) throw new ValidationError(errors);
+
+    return controller.createEmailRecord({
+        ticketId,
+        recipientEmail,
+        subject,
+        body
+    });
+}
+
+async function updateEmailRecord(idValue, input = {}) {
+    const id = validateTicketId(idValue);
+    const status = str(input.status);
+    const providerMessageId = str(input.providerMessageId);
+    const errorMessage = str(input.errorMessage);
+
+    if (!EMAIL_DELIVERY_STATUSES.includes(status)) {
+        throw new ValidationError(['Choose a valid email delivery status.']);
+    }
+
+    if (providerMessageId.length > 255) {
+        throw new ValidationError(['Provider message ID cannot exceed 255 characters.']);
+    }
+
+    if (errorMessage.length > 2000) {
+        throw new ValidationError(['Email error message cannot exceed 2000 characters.']);
+    }
+
+    if (status === 'failed' && !errorMessage) {
+        throw new ValidationError(['An error message is required when email delivery fails.']);
+    }
+
+    return controller.updateEmailRecord(id, {
+        status,
+        providerMessageId: providerMessageId || null,
+        errorMessage: errorMessage || null
+    });
+}
+
 module.exports = {
     TICKET_TYPES,
+    TICKET_STATUSES,
+    EMAIL_DELIVERY_STATUSES,
     ValidationError,
-    createTicket
+    createTicket,
+    getTickets,
+    getTicketById,
+    updateTicketStatus,
+    addProgressNote,
+    createEmailRecord,
+    updateEmailRecord
 };
