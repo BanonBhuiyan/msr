@@ -1,8 +1,5 @@
 USE msr;
 
--- Run this migration once against the existing MSR database.
--- It adds tracking for ticket updates, activity history, and customer emails.
-
 ALTER TABLE tickets
     ADD COLUMN updated_at DATETIME NOT NULL
         DEFAULT CURRENT_TIMESTAMP

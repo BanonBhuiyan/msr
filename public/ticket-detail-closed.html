@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TKT-100242 · MSR Console</title>
+  <title>Closed Ticket Details · MSR Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,7 +14,7 @@
   <div class="app">
     <aside class="sidebar">
       <div class="brand">MSR Console</div>
-      <div class="role">Member Service Representative</div>
+      <div class="role">Administrator</div>
       <nav aria-label="Main">
         <a class="nav-item" href="tickets.html" aria-current="page">Tickets</a>
         <a class="nav-item" href="new-ticket.html">New Ticket</a>
@@ -22,14 +23,14 @@
 
     <div class="main">
       <header class="topbar">
-        <div class="user"><span class="avatar" aria-hidden="true">SC</span>Sarah Collins · MSR</div>
+        <div class="user"><span class="avatar" aria-hidden="true">A</span>Admin · Administrator</div>
       </header>
 
       <main class="content">
         <a class="back-link" href="tickets.html">← Back to tickets</a>
 
         <div class="page-header">
-          <h1 class="page-title">TKT-100242</h1>
+          <h1 class="page-title">Ticket details</h1>
           <span class="badge badge-closed">Closed</span>
         </div>
 
@@ -38,61 +39,41 @@
             <section class="card" aria-labelledby="details-title">
               <h2 class="card-title" id="details-title">Ticket details</h2>
               <dl class="kv">
-                <div class="kv-row"><dt>Email address</dt><dd>sam.okafor@example.com</dd></div>
-                <div class="kv-row"><dt>Type</dt><dd>Dispute – one-time transaction</dd></div>
+                <div class="kv-row"><dt>Email address</dt><dd></dd></div>
+                <div class="kv-row"><dt>Type</dt><dd></dd></div>
                 <div class="kv-row"><dt>Status</dt><dd><span class="badge badge-closed">Closed</span></dd></div>
-                <div class="kv-row"><dt>Case open date</dt><dd><time datetime="2026-12-15T11:20">Dec 15, 2026 · 11:20 AM</time></dd></div>
-                <div class="kv-row"><dt>Summary</dt><dd>Duplicate charge at store</dd></div>
-                <div class="kv-row"><dt>Identity verified</dt><dd>Yes</dd></div>
+                <div class="kv-row"><dt>Case open date</dt><dd></dd></div>
+                <div class="kv-row"><dt>Summary</dt><dd></dd></div>
+                <div class="kv-row"><dt>Identity verified</dt><dd></dd></div>
               </dl>
+
               <div class="detail-group">
                 <h3>Dispute – one-time transaction details</h3>
                 <dl class="kv">
-                  <div class="kv-row"><dt>Account ID</dt><dd>ACC-55103872</dd></div>
-                  <div class="kv-row"><dt>Transaction ID</dt><dd>TXN-4830021175</dd></div>
-                  <div class="kv-row"><dt>Transaction date</dt><dd>Dec 13, 2026</dd></div>
-                  <div class="kv-row"><dt>Disputed amount</dt><dd>$64.20</dd></div>
-                  <div class="kv-row"><dt>Reason</dt><dd>Duplicate charge</dd></div>
+                  <div class="kv-row"><dt>Account ID</dt><dd></dd></div>
+                  <div class="kv-row"><dt>Transaction ID</dt><dd></dd></div>
+                  <div class="kv-row"><dt>Transaction date</dt><dd></dd></div>
+                  <div class="kv-row"><dt>Disputed amount</dt><dd></dd></div>
+                  <div class="kv-row"><dt>Reason</dt><dd></dd></div>
                 </dl>
               </div>
+
               <div class="description">
                 <h3>Notes</h3>
-                <p>Customer was charged twice for the same purchase at a store on Dec 13.</p>
+                <p></p>
               </div>
             </section>
 
             <section class="card" aria-labelledby="activity-title">
               <h2 class="card-title" id="activity-title">Activity</h2>
-              <ol class="timeline">
-                <li>
-                  <span class="dot" aria-hidden="true"></span>
-                  <div>
-                    <p class="event">Ticket created</p>
-                    <p class="meta">Dec 15, 11:20 AM · Sarah Collins</p>
-                  </div>
-                </li>
-                <li>
-                  <span class="dot" aria-hidden="true"></span>
-                  <div>
-                    <p class="event">Status → In progress</p>
-                    <p class="meta">Dec 15, 1:10 PM · Merchant contacted</p>
-                  </div>
-                </li>
-                <li>
-                  <span class="dot" aria-hidden="true"></span>
-                  <div>
-                    <p class="event">Status → Closed</p>
-                    <p class="meta">Dec 15, 4:45 PM · Duplicate charge reversed, refund issued</p>
-                  </div>
-                </li>
-              </ol>
+              <ol class="timeline"></ol>
             </section>
           </div>
 
           <div class="stack">
             <section class="card" aria-labelledby="update-title">
               <h2 class="card-title" id="update-title">Update ticket</h2>
-              <form class="form" action="ticket-detail.html" method="get">
+              <form class="form" action="#" method="post">
                 <div class="field">
                   <label for="status">Status</label>
                   <select class="control" id="status" name="status" disabled>
@@ -103,20 +84,15 @@
                 </div>
                 <div class="field">
                   <label for="note">Progress note</label>
-                  <textarea class="control" id="note" name="note" placeholder="Add an update for this ticket" disabled>Duplicate charge reversed, refund issued.</textarea>
+                  <textarea class="control" id="note" name="note" placeholder="Add an update for this ticket" disabled></textarea>
                 </div>
-                <p class="banner banner-ok">This ticket is closed. The customer was emailed on Dec 15, 4:45 PM.</p>
                 <button class="btn btn-primary btn-block" type="submit" disabled>Save update</button>
               </form>
             </section>
 
             <section class="card" aria-labelledby="emails-title">
               <h2 class="card-title" id="emails-title">Customer emails</h2>
-              <ul class="email-list">
-                <li>Ticket created<span class="badge badge-ok">Delivered</span></li>
-                <li>In progress<span class="badge badge-ok">Delivered</span></li>
-                <li>Closed<span class="badge badge-ok">Delivered</span></li>
-              </ul>
+              <ul class="email-list"></ul>
             </section>
           </div>
         </div>
