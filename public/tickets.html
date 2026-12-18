@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tickets · MSR Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">MSR Console</div>
+      <div class="role">Member Service Representative</div>
+      <nav aria-label="Main">
+        <a class="nav-item" href="tickets.html" aria-current="page">Tickets</a>
+        <a class="nav-item" href="new-ticket.html">New Ticket</a>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="user"><span class="avatar" aria-hidden="true">SC</span>Sarah Collins · MSR</div>
+      </header>
+
+      <main class="content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Tickets</h1>
+            <p class="page-subtitle">All customer tickets</p>
+          </div>
+          <a class="btn btn-primary" href="new-ticket.html">+ New Ticket</a>
+        </div>
+
+        <form class="filters" role="search" aria-label="Filter tickets">
+          <div class="field">
+            <label for="search">Search</label>
+            <input class="control" id="search" type="search" placeholder="Search ticket # or email">
+          </div>
+          <div class="field">
+            <label for="status">Status</label>
+            <select class="control" id="status">
+              <option>All statuses</option>
+              <option>Open</option>
+              <option>In progress</option>
+              <option>Closed</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="type">Type</label>
+            <select class="control" id="type">
+              <option>All types</option>
+              <option>Fraud</option>
+              <option>Dispute – one-time transaction</option>
+              <option>Dispute – recurring transaction</option>
+              <option>Stop recurring payment</option>
+              <option>Stop check payment</option>
+              <option>Transfer payment</option>
+            </select>
+          </div>
+        </form>
+
+        <section class="card table-card" aria-label="Tickets">
+          <div class="table-wrap">
+            <table class="tickets-table">
+              <thead>
+                <tr>
+                  <th scope="col">Ticket #</th>
+                  <th scope="col">Email address</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Summary</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Created</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a class="ticket-link" href="ticket-detail.html">TKT-100246</a></td>
+                  <td>jordan.ellis@example.com</td>
+                  <td>Dispute – one-time transaction</td>
+                  <td>Charged after trial ended</td>
+                  <td><span class="badge badge-open">Open</span></td>
+                  <td>Dec 17, 9:14 AM</td>
+                </tr>
+                <tr>
+                  <td><a class="ticket-link" href="ticket-detail.html">TKT-100245</a></td>
+                  <td>maria.alvarez@example.com</td>
+                  <td>Stop recurring payment</td>
+                  <td>Gym charging after cancel</td>
+                  <td><span class="badge badge-progress">In progress</span></td>
+                  <td>Dec 17, 8:50 AM</td>
+                </tr>
+                <tr>
+                  <td><a class="ticket-link" href="ticket-detail.html">TKT-100244</a></td>
+                  <td>dev.patel@example.com</td>
+                  <td>Fraud</td>
+                  <td>Unknown online charge</td>
+                  <td><span class="badge badge-progress">In progress</span></td>
+                  <td>Dec 16, 4:31 PM</td>
+                </tr>
+                <tr>
+                  <td><a class="ticket-link" href="ticket-detail.html">TKT-100243</a></td>
+                  <td>linda.chen@example.com</td>
+                  <td>Stop check payment</td>
+                  <td>Lost check #1042</td>
+                  <td><span class="badge badge-progress">In progress</span></td>
+                  <td>Dec 16, 2:05 PM</td>
+                </tr>
+                <tr>
+                  <td><a class="ticket-link" href="ticket-detail-closed.html">TKT-100242</a></td>
+                  <td>sam.okafor@example.com</td>
+                  <td>Dispute – one-time transaction</td>
+                  <td>Duplicate charge at store</td>
+                  <td><span class="badge badge-closed">Closed</span></td>
+                  <td>Dec 15, 11:20 AM</td>
+                </tr>
+                <tr>
+                  <td><a class="ticket-link" href="ticket-detail-closed.html">TKT-100241</a></td>
+                  <td>amy.nguyen@example.com</td>
+                  <td>Stop recurring payment</td>
+                  <td>Magazine not cancelled</td>
+                  <td><span class="badge badge-closed">Closed</span></td>
+                  <td>Dec 15, 9:02 AM</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-footer">Showing 1–6 of 48 tickets</p>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

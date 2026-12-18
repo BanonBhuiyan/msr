@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TKT-100245 · MSR Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">MSR Console</div>
+      <div class="role">Member Service Representative</div>
+      <nav aria-label="Main">
+        <a class="nav-item" href="tickets.html" aria-current="page">Tickets</a>
+        <a class="nav-item" href="new-ticket.html">New Ticket</a>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="user"><span class="avatar" aria-hidden="true">SC</span>Sarah Collins · MSR</div>
+      </header>
+
+      <main class="content">
+        <a class="back-link" href="tickets.html">← Back to tickets</a>
+
+        <div class="page-header">
+          <h1 class="page-title">TKT-100245</h1>
+          <span class="badge badge-progress">In progress</span>
+        </div>
+
+        <div class="detail-layout">
+          <div class="stack">
+            <section class="card" aria-labelledby="details-title">
+              <h2 class="card-title" id="details-title">Ticket details</h2>
+              <dl class="kv">
+                <div class="kv-row"><dt>Email address</dt><dd>maria.alvarez@example.com</dd></div>
+                <div class="kv-row"><dt>Type</dt><dd>Stop recurring payment</dd></div>
+                <div class="kv-row"><dt>Status</dt><dd><span class="badge badge-progress">In progress</span></dd></div>
+                <div class="kv-row"><dt>Case open date</dt><dd><time datetime="2026-12-17T08:50">Dec 17, 2026 · 8:50 AM</time></dd></div>
+                <div class="kv-row"><dt>Summary</dt><dd>Gym charging after cancel</dd></div>
+                <div class="kv-row"><dt>Identity verified</dt><dd>Yes</dd></div>
+              </dl>
+              <div class="detail-group">
+                <h3>Stop recurring payment details</h3>
+                <dl class="kv">
+                  <div class="kv-row"><dt>Account ID</dt><dd>ACC-20481937</dd></div>
+                  <div class="kv-row"><dt>Merchant name</dt><dd>FITLIFE GYM #204</dd></div>
+                  <div class="kv-row"><dt>Payment amount</dt><dd>$39.99</dd></div>
+                  <div class="kv-row"><dt>Frequency</dt><dd>Monthly</dd></div>
+                  <div class="kv-row"><dt>Next expected charge</dt><dd>Jan 14, 2027</dd></div>
+                </dl>
+              </div>
+              <div class="description">
+                <h3>Notes</h3>
+                <p>Customer said she cancelled her membership on Nov 1 but was charged again on Dec 14.</p>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="activity-title">
+              <h2 class="card-title" id="activity-title">Activity</h2>
+              <ol class="timeline">
+                <li>
+                  <span class="dot" aria-hidden="true"></span>
+                  <div>
+                    <p class="event">Ticket created</p>
+                    <p class="meta">Dec 17, 8:50 AM · Sarah Collins</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="dot" aria-hidden="true"></span>
+                  <div>
+                    <p class="event">Status → In progress</p>
+                    <p class="meta">Dec 17, 10:05 AM · Stop request sent to merchant</p>
+                  </div>
+                </li>
+              </ol>
+            </section>
+          </div>
+
+          <div class="stack">
+            <section class="card" aria-labelledby="update-title">
+              <h2 class="card-title" id="update-title">Update ticket</h2>
+              <form class="form" action="ticket-detail.html" method="get">
+                <div class="field">
+                  <label for="status">Status</label>
+                  <select class="control" id="status" name="status">
+                    <option>Open</option>
+                    <option selected>In progress</option>
+                    <option>Closed</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="note">Progress note</label>
+                  <textarea class="control" id="note" name="note" placeholder="Add an update for this ticket"></textarea>
+                </div>
+                <p class="banner banner-info">The customer is emailed automatically when the status changes.</p>
+                <button class="btn btn-primary btn-block" type="submit">Save update</button>
+              </form>
+            </section>
+
+            <section class="card" aria-labelledby="emails-title">
+              <h2 class="card-title" id="emails-title">Customer emails</h2>
+              <ul class="email-list">
+                <li>Ticket created<span class="badge badge-ok">Delivered</span></li>
+                <li>In progress<span class="badge badge-ok">Delivered</span></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

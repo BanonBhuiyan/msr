@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticket created · MSR Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">MSR Console</div>
+      <div class="role">Member Service Representative</div>
+      <nav aria-label="Main">
+        <a class="nav-item" href="tickets.html">Tickets</a>
+        <a class="nav-item" href="new-ticket.html" aria-current="page">New Ticket</a>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="user"><span class="avatar" aria-hidden="true">SC</span>Sarah Collins · MSR</div>
+      </header>
+
+      <main class="content">
+        <div class="page-header">
+          <h1 class="page-title">Ticket created</h1>
+        </div>
+
+        <section class="card confirmation" aria-labelledby="ref">
+          <span class="badge badge-open">Open</span>
+          <p class="ref-label" id="ref">Ticket reference number</p>
+          <p class="ref-number">TKT-100246</p>
+
+          <dl class="kv">
+            <div class="kv-row"><dt>Email address</dt><dd>jordan.ellis@example.com</dd></div>
+            <div class="kv-row"><dt>Type</dt><dd>Dispute – one-time transaction</dd></div>
+            <div class="kv-row"><dt>Status</dt><dd><span class="badge badge-open">Open</span></dd></div>
+            <div class="kv-row"><dt>Created</dt><dd>Dec 17, 2026 · 9:14 AM</dd></div>
+          </dl>
+
+          <p class="banner banner-ok">Reference number emailed to jordan.ellis@example.com</p>
+
+          <div class="actions">
+            <a class="btn btn-primary" href="ticket-detail.html">View ticket</a>
+            <a class="btn btn-secondary" href="new-ticket.html">Create another ticket</a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

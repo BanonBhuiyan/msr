@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Ticket · MSR Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">MSR Console</div>
+      <div class="role">Member Service Representative</div>
+      <nav aria-label="Main">
+        <a class="nav-item" href="tickets.html">Tickets</a>
+        <a class="nav-item" href="new-ticket.html" aria-current="page">New Ticket</a>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="user"><span class="avatar" aria-hidden="true">SC</span>Sarah Collins · MSR</div>
+      </header>
+
+      <main class="content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">New Ticket</h1>
+            <p class="page-subtitle">Log the customer’s issue while on the phone</p>
+          </div>
+        </div>
+
+        <div class="form-layout">
+          <form class="card form" id="ticket-form" action="ticket-created.html" method="get">
+            <h2 class="card-title">Ticket details</h2>
+
+            <label class="check">
+              <input type="checkbox" name="identity_verified" value="yes" required>
+              <span>I’ve verified the caller’s identity</span>
+            </label>
+
+            <div class="field">
+              <label for="email">Email address</label>
+              <input class="control" id="email" name="email" type="email" placeholder="customer@example.com" autocomplete="off" required>
+            </div>
+
+            <div class="field">
+              <label for="type">Type</label>
+              <select class="control" id="type" name="type" required>
+                <option value="" selected disabled>Select a type</option>
+                <option>Fraud</option>
+                <option>Dispute – one-time transaction</option>
+                <option>Dispute – recurring transaction</option>
+                <option>Stop recurring payment</option>
+                <option>Stop check payment</option>
+                <option>Transfer payment</option>
+              </select>
+            </div>
+
+          <fieldset class="type-panel" data-type="Fraud" hidden disabled>
+            <legend>Fraud details</legend>
+            <div class="panel-grid">
+            <div class="field ">
+              <label for="fr-acct">Account ID</label>
+              <input class="control" id="fr-acct" name="account_id" type="text" placeholder="ACC-12345678" autocomplete="off" pattern="ACC-[0-9]{8}" title="Use the format ACC-12345678" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="fr-card">Card status</label>
+              <select class="control" id="fr-card" name="card_status" required><option value="" selected disabled>Select one</option><option>Still have it</option><option>Lost</option><option>Stolen</option></select>
+              <p class="hint">Lost or stolen cards are blocked and reissued</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="fr-txn">Transaction ID</label>
+              <input class="control" id="fr-txn" name="transaction_id" type="text" placeholder="TXN-1234567890" autocomplete="off" pattern="TXN-[0-9]{10}" title="Use the format TXN-1234567890" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="fr-date">Transaction date</label>
+              <input class="control" id="fr-date" name="transaction_date" type="date" data-window required>
+              <p class="hint">Must be within the last 90 days</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="fr-charged">Amount charged ($)</label>
+              <input class="control" id="fr-charged" name="amount_charged" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="fr-correct">Correct price ($)</label>
+              <input class="control" id="fr-correct" name="correct_price" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="fr-sur">Surcharge (fraudulent amount)</label>
+              <input class="control" id="fr-sur" name="surcharge" type="text" readonly value="$0.00" aria-live="polite">
+              <p class="hint">Amount charged minus correct price. Calculated automatically.</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <p class="banner banner-info span-2" id="fr-card-msg" hidden>The card will be blocked and a replacement issued.</p>
+            <div class="field span-2">
+              <label for="fr-notes">Notes</label>
+              <textarea class="control" id="fr-notes" name="notes" placeholder="Anything else the customer said that helps with this case"></textarea>
+              <p class="hint">Optional</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="type-panel" data-type="Dispute – one-time transaction" hidden disabled>
+            <legend>Dispute – one-time transaction details</legend>
+            <div class="panel-grid">
+            <div class="field ">
+              <label for="dot-acct">Account ID</label>
+              <input class="control" id="dot-acct" name="account_id" type="text" placeholder="ACC-12345678" autocomplete="off" pattern="ACC-[0-9]{8}" title="Use the format ACC-12345678" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="dot-txn">Transaction ID</label>
+              <input class="control" id="dot-txn" name="transaction_id" type="text" placeholder="TXN-1234567890" autocomplete="off" pattern="TXN-[0-9]{10}" title="Use the format TXN-1234567890" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="dot-date">Transaction date</label>
+              <input class="control" id="dot-date" name="transaction_date" type="date" data-window required>
+              <p class="hint">Must be within the last 90 days</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="dot-amt">Disputed amount ($)</label>
+              <input class="control" id="dot-amt" name="disputed_amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="dot-reason">Reason</label>
+              <select class="control" id="dot-reason" name="reason" required data-other-notes><option value="" selected disabled>Select one</option><option>Not received</option><option>Wrong amount</option><option>Duplicate charge</option><option>Not as described</option><option>Other</option></select>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field span-2">
+              <label for="dot-notes">Notes</label>
+              <textarea class="control" id="dot-notes" name="notes" placeholder="Anything else the customer said that helps with this case"></textarea>
+              <p class="hint">Required if the reason is Other</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="type-panel" data-type="Dispute – recurring transaction" hidden disabled>
+            <legend>Dispute – recurring transaction details</legend>
+            <div class="panel-grid">
+            <div class="field ">
+              <label for="dr-acct">Account ID</label>
+              <input class="control" id="dr-acct" name="account_id" type="text" placeholder="ACC-12345678" autocomplete="off" pattern="ACC-[0-9]{8}" title="Use the format ACC-12345678" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="dr-merchant">Merchant name (as on the statement)</label>
+              <input class="control" id="dr-merchant" name="merchant_name" type="text" placeholder="e.g. FITLIFE GYM #204" autocomplete="off" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="dr-date">Date of the disputed charge</label>
+              <input class="control" id="dr-date" name="transaction_date" type="date" data-window required>
+              <p class="hint">Must be within the last 90 days</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="dr-amt">Amount of the disputed charge ($)</label>
+              <input class="control" id="dr-amt" name="disputed_amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="dr-reason">Reason</label>
+              <select class="control" id="dr-reason" name="reason" required data-other-notes><option value="" selected disabled>Select one</option><option>Cancelled but still charged</option><option>Wrong amount</option><option>Never signed up</option><option>Other</option></select>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field " id="dr-cancel-field" hidden>
+              <label for="dr-cancel">Date the customer cancelled</label>
+              <input class="control" id="dr-cancel" name="cancel_date" type="date">
+              <p class="hint">On or before the disputed charge</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field span-2">
+              <label for="dr-notes">Notes</label>
+              <textarea class="control" id="dr-notes" name="notes" placeholder="Anything else the customer said that helps with this case"></textarea>
+              <p class="hint">Required if the reason is Other</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="type-panel" data-type="Stop recurring payment" hidden disabled>
+            <legend>Stop recurring payment details</legend>
+            <div class="panel-grid">
+            <div class="field ">
+              <label for="srp-acct">Account ID</label>
+              <input class="control" id="srp-acct" name="account_id" type="text" placeholder="ACC-12345678" autocomplete="off" pattern="ACC-[0-9]{8}" title="Use the format ACC-12345678" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="srp-merchant">Merchant name (as on the statement)</label>
+              <input class="control" id="srp-merchant" name="merchant_name" type="text" placeholder="e.g. FITLIFE GYM #204" autocomplete="off" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="srp-amt">Payment amount ($)</label>
+              <input class="control" id="srp-amt" name="amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="srp-freq">Frequency</label>
+              <select class="control" id="srp-freq" name="frequency" required><option value="" selected disabled>Select one</option><option>Weekly</option><option>Monthly</option><option>Yearly</option><option>Other</option></select>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="srp-next">Next expected charge</label>
+              <input class="control" id="srp-next" name="next_charge_date" type="date">
+              <p class="hint">Optional. Tells us how urgent it is.</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field span-2">
+              <label for="srp-notes">Notes</label>
+              <textarea class="control" id="srp-notes" name="notes" placeholder="Anything else the customer said that helps with this case"></textarea>
+              <p class="hint">Optional</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="type-panel" data-type="Stop check payment" hidden disabled>
+            <legend>Stop check payment details</legend>
+            <div class="panel-grid">
+            <div class="field ">
+              <label for="scp-acct">Account ID</label>
+              <input class="control" id="scp-acct" name="account_id" type="text" placeholder="ACC-12345678" autocomplete="off" pattern="ACC-[0-9]{8}" title="Use the format ACC-12345678" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="scp-check">Check number</label>
+              <input class="control" id="scp-check" name="check_number" type="text" placeholder="e.g. 1042" autocomplete="off" pattern="[0-9]{3,8}" title="Use 3 to 8 digits" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="scp-amt">Check amount ($)</label>
+              <input class="control" id="scp-amt" name="amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="scp-payee">Payee name</label>
+              <input class="control" id="scp-payee" name="payee_name" type="text" placeholder="Who the check was written to" autocomplete="off" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="scp-date">Date written</label>
+              <input class="control" id="scp-date" name="date_written" type="date" data-window required>
+              <p class="hint">Must be within the last 90 days</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="scp-cleared">Has the check already cleared?</label>
+              <select class="control" id="scp-cleared" name="check_cleared" required><option value="" selected disabled>Select one</option><option>No</option><option>Yes</option></select>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <p class="banner banner-error span-2" id="scp-cleared-msg" hidden>A cleared check can’t be stopped. Let the customer know, and open a dispute instead if the payment was unauthorized.</p>
+            <div class="field ">
+              <label for="scp-reason">Reason</label>
+              <select class="control" id="scp-reason" name="reason" required data-other-notes><option value="" selected disabled>Select one</option><option>Lost</option><option>Stolen</option><option>Wrong amount</option><option>Other</option></select>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field span-2">
+              <label for="scp-notes">Notes</label>
+              <textarea class="control" id="scp-notes" name="notes" placeholder="Anything else the customer said that helps with this case"></textarea>
+              <p class="hint">Required if the reason is Other</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="type-panel" data-type="Transfer payment" hidden disabled>
+            <legend>Transfer payment details</legend>
+            <div class="panel-grid">
+            <div class="field ">
+              <label for="tp-kind">Transfer type</label>
+              <select class="control" id="tp-kind" name="transfer_type" required><option value="" selected disabled>Select one</option><option>Between own accounts</option><option>To another person</option><option>Wire</option><option>To an outside bank</option></select>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="tp-acct">Account ID (sent from)</label>
+              <input class="control" id="tp-acct" name="account_id" type="text" placeholder="ACC-12345678" autocomplete="off" pattern="ACC-[0-9]{8}" title="Use the format ACC-12345678" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="tp-recipient">Recipient account ID</label>
+              <input class="control" id="tp-recipient" name="recipient_account_id" type="text" placeholder="Account ID or account number" autocomplete="off" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="tp-conf">Transfer confirmation number</label>
+              <input class="control" id="tp-conf" name="confirmation_number" type="text" placeholder="CNF-12345678" autocomplete="off" pattern="CNF-[0-9]{8}" title="Use the format CNF-12345678" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="tp-amt">Transfer amount ($)</label>
+              <input class="control" id="tp-amt" name="amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field ">
+              <label for="tp-date">Transfer date</label>
+              <input class="control" id="tp-date" name="transaction_date" type="date" data-window required>
+              <p class="hint">Must be within the last 90 days</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field span-2">
+              <label for="tp-wrong">What went wrong</label>
+              <select class="control" id="tp-wrong" name="issue" required data-other-notes><option value="" selected disabled>Select one</option><option>Wrong recipient</option><option>Not received</option><option>Wrong amount</option><option>Still pending</option><option>Other</option></select>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            <div class="field span-2">
+              <label for="tp-notes">Notes</label>
+              <textarea class="control" id="tp-notes" name="notes" placeholder="Anything else the customer said that helps with this case"></textarea>
+              <p class="hint">Required if you choose Other</p>
+              <p class="error" aria-live="polite"></p>
+            </div>
+            </div>
+          </fieldset>
+
+            <div class="field">
+              <label for="summary">Summary of the problem</label>
+              <input class="control" id="summary" name="summary" type="text" placeholder="One line, e.g. Charged after trial ended" required>
+            </div>
+
+            <div class="form-actions">
+              <a class="btn btn-secondary" href="tickets.html">Cancel</a>
+              <button class="btn btn-primary" type="submit">Create ticket</button>
+            </div>
+          </form>
+
+          <aside class="card side-panel" aria-labelledby="next-title">
+            <h2 id="next-title">What happens next</h2>
+            <ol>
+              <li>1. A ticket is created with a reference number.</li>
+              <li>2. The reference number is emailed to the customer.</li>
+              <li>3. Track and update it from the Tickets page.</li>
+            </ol>
+            <h2>Reporting window</h2>
+            <p class="side-note">Transactions must be reported within 90 days. If the date is older, we can’t open a ticket for it.</p>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var WINDOW_DAYS = 90;
+      var form = document.getElementById('ticket-form');
+      var typeSelect = document.getElementById('type');
+      var panels = Array.prototype.slice.call(form.querySelectorAll('.type-panel'));
+
+      // ---- date helpers (local time) ----
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+      var now = new Date();
+      var maxIso = iso(now);
+      var oldest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - WINDOW_DAYS);
+      var minIso = iso(oldest);
+
+      Array.prototype.forEach.call(form.querySelectorAll('input[data-window]'), function (input) {
+        input.min = minIso;
+        input.max = maxIso;
+      });
+      var next = document.getElementById('srp-next');
+      if (next) next.min = maxIso;
+
+      // ---- error helpers ----
+      function errorEl(input) {
+        var field = input.closest('.field');
+        return field ? field.querySelector('.error') : null;
+      }
+      function setError(input, message) {
+        input.setCustomValidity(message || '');
+        var el = errorEl(input);
+        if (el) el.textContent = message || '';
+        var field = input.closest('.field');
+        if (field) field.classList.toggle('invalid', !!message);
+      }
+
+      // ---- 90-day window ----
+      function checkWindow(input) {
+        var v = input.value;
+        if (!v) return setError(input, '');
+        if (v > maxIso) return setError(input, 'The date can’t be in the future.');
+        if (v < minIso) return setError(input, 'This is more than ' + WINDOW_DAYS + ' days old. We can’t open a ticket for it.');
+        setError(input, '');
+      }
+      Array.prototype.forEach.call(form.querySelectorAll('input[data-window]'), function (input) {
+        input.addEventListener('input', function () { checkWindow(input); });
+        input.addEventListener('change', function () { checkWindow(input); });
+      });
+
+      // ---- show the panel for the chosen type ----
+      function showPanel() {
+        panels.forEach(function (panel) {
+          var active = panel.getAttribute('data-type') === typeSelect.value;
+          panel.hidden = !active;
+          panel.disabled = !active;
+        });
+      }
+      typeSelect.addEventListener('change', showPanel);
+      showPanel();
+
+      // ---- notes required when the reason is "Other" ----
+      Array.prototype.forEach.call(form.querySelectorAll('select[data-other-notes]'), function (sel) {
+        var notes = sel.closest('.type-panel').querySelector('textarea');
+        function sync() { notes.required = sel.value === 'Other'; }
+        sel.addEventListener('change', sync);
+        sync();
+      });
+
+      // ---- Fraud: card status message + surcharge ----
+      var cardSel = document.getElementById('fr-card');
+      var cardMsg = document.getElementById('fr-card-msg');
+      cardSel.addEventListener('change', function () {
+        cardMsg.hidden = !(cardSel.value === 'Lost' || cardSel.value === 'Stolen');
+      });
+
+      var charged = document.getElementById('fr-charged');
+      var correct = document.getElementById('fr-correct');
+      var surcharge = document.getElementById('fr-sur');
+      function money(n) { return '$' + n.toFixed(2); }
+      function calcSurcharge() {
+        var a = parseFloat(charged.value);
+        var b = parseFloat(correct.value);
+        if (isNaN(a) || isNaN(b)) { surcharge.value = '$0.00'; setError(charged, ''); return; }
+        if (a <= b) {
+          surcharge.value = '$0.00';
+          setError(charged, 'The amount charged must be higher than the correct price.');
+          return;
+        }
+        setError(charged, '');
+        surcharge.value = money(a - b);
+      }
+      charged.addEventListener('input', calcSurcharge);
+      correct.addEventListener('input', calcSurcharge);
+
+      // ---- Dispute (recurring): cancellation date ----
+      var reason = document.getElementById('dr-reason');
+      var cancelField = document.getElementById('dr-cancel-field');
+      var cancelDate = document.getElementById('dr-cancel');
+      var chargeDate = document.getElementById('dr-date');
+      function syncCancel() {
+        var show = reason.value === 'Cancelled but still charged';
+        cancelField.hidden = !show;
+        cancelDate.required = show;
+        cancelDate.disabled = !show;
+        if (!show) { cancelDate.value = ''; setError(cancelDate, ''); }
+        checkCancel();
+      }
+      function checkCancel() {
+        if (cancelDate.disabled || !cancelDate.value) return setError(cancelDate, '');
+        if (cancelDate.value > maxIso) return setError(cancelDate, 'The date can’t be in the future.');
+        if (chargeDate.value && cancelDate.value > chargeDate.value) {
+          return setError(cancelDate, 'The customer must have cancelled on or before the disputed charge.');
+        }
+        setError(cancelDate, '');
+      }
+      reason.addEventListener('change', syncCancel);
+      cancelDate.addEventListener('input', checkCancel);
+      chargeDate.addEventListener('input', checkCancel);
+      syncCancel();
+
+      // ---- Stop check: already cleared ----
+      var cleared = document.getElementById('scp-cleared');
+      var clearedMsg = document.getElementById('scp-cleared-msg');
+      cleared.addEventListener('change', function () {
+        var yes = cleared.value === 'Yes';
+        clearedMsg.hidden = !yes;
+        cleared.setCustomValidity(yes ? 'A cleared check can’t be stopped.' : '');
+      });
+    })();
+  </script>
+</body>
+</html>
