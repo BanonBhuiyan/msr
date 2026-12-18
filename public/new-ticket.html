@@ -34,7 +34,7 @@
         </div>
 
         <div class="form-layout">
-          <form class="card form" id="ticket-form" action="ticket-created.html" method="get">
+          <form class="card form" id="ticket-form" action="#" method="post">
             <h2 class="card-title">Ticket details</h2>
 
             <label class="check">
@@ -333,6 +333,8 @@
               <input class="control" id="summary" name="summary" type="text" placeholder="One line, e.g. Charged after trial ended" required>
             </div>
 
+            <p id="form-message" class="banner banner-error" role="alert" hidden></p>
+
             <div class="form-actions">
               <a class="btn btn-secondary" href="tickets.html">Cancel</a>
               <button class="btn btn-primary" type="submit">Create ticket</button>
@@ -480,6 +482,42 @@
         var yes = cleared.value === 'Yes';
         clearedMsg.hidden = !yes;
         cleared.setCustomValidity(yes ? 'A cleared check can’t be stopped.' : '');
+      });
+
+      // ---- Save the ticket through the backend API ----
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        var message = document.getElementById('form-message');
+        var submitButton = form.querySelector('button[type="submit"]');
+        message.hidden = true;
+        message.textContent = '';
+        submitButton.disabled = true;
+        submitButton.textContent = 'Creating ticket...';
+
+        try {
+          var payload = Object.fromEntries(new FormData(form).entries());
+          var response = await fetch('/api/tickets', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          var result = await response.json();
+
+          if (!response.ok || !result.success) {
+            var errors = result.errors || [];
+            throw new Error(errors.length ? errors.join(' ') : (result.message || 'Unable to create ticket.'));
+          }
+
+          window.location.href = 'ticket-created.html?id=' + encodeURIComponent(result.ticket.id);
+        } catch (error) {
+          message.textContent = error.message || 'Something went wrong while creating the ticket.';
+          message.hidden = false;
+          message.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          submitButton.disabled = false;
+          submitButton.textContent = 'Create ticket';
+        }
       });
     })();
   </script>
