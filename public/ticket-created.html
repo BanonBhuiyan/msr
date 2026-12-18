@@ -32,24 +32,95 @@
         </div>
 
         <section class="card confirmation" aria-labelledby="ref">
-          <span class="badge badge-open">Open</span>
+          <span class="badge badge-open" id="created-status">Open</span>
           <p class="ref-label" id="ref">Ticket reference number</p>
-          <p class="ref-number"></p>
+          <p class="ref-number" id="ticket-reference">Loading...</p>
 
           <dl class="kv">
-            <div class="kv-row"><dt>Email address</dt><dd></dd></div>
-            <div class="kv-row"><dt>Type</dt><dd></dd></div>
-            <div class="kv-row"><dt>Status</dt><dd><span class="badge badge-open">Open</span></dd></div>
-            <div class="kv-row"><dt>Created</dt><dd></dd></div>
+            <div class="kv-row"><dt>Email address</dt><dd id="ticket-email">Loading...</dd></div>
+            <div class="kv-row"><dt>Type</dt><dd id="ticket-type">Loading...</dd></div>
+            <div class="kv-row"><dt>Status</dt><dd id="ticket-status">Loading...</dd></div>
+            <div class="kv-row"><dt>Created</dt><dd id="ticket-created-at">Loading...</dd></div>
           </dl>
 
+          <p id="load-error" role="alert" hidden></p>
+
           <div class="actions">
-            <a class="btn btn-primary" href="ticket-detail.html">View ticket</a>
+            <a class="btn btn-primary" id="view-ticket" href="tickets.html">View ticket</a>
             <a class="btn btn-secondary" href="new-ticket.html">Create another ticket</a>
           </div>
         </section>
       </main>
     </div>
   </div>
+
+  <script>
+    (function () {
+      // All ticket detail links use one format: ticket-detail.html?id=<numeric ID>.
+      var params = new URLSearchParams(window.location.search);
+      var ticketId = params.get('id');
+
+      var reference = document.getElementById('ticket-reference');
+      var email = document.getElementById('ticket-email');
+      var type = document.getElementById('ticket-type');
+      var status = document.getElementById('ticket-status');
+      var createdAt = document.getElementById('ticket-created-at');
+      var statusBadge = document.getElementById('created-status');
+      var viewLink = document.getElementById('view-ticket');
+      var errorMessage = document.getElementById('load-error');
+
+      function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.hidden = false;
+        reference.textContent = 'Unavailable';
+        [email, type, status, createdAt].forEach(function (element) {
+          element.textContent = '—';
+        });
+        viewLink.setAttribute('aria-disabled', 'true');
+        viewLink.href = 'tickets.html';
+      }
+
+      function formatDate(value) {
+        if (!value) return '—';
+        var date = new Date(value);
+        return isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+      }
+
+      async function loadCreatedTicket() {
+        if (!ticketId || !/^\\d+$/.test(ticketId)) {
+          showError('A valid ticket ID is required. Return to the Tickets page and select a ticket.');
+          return;
+        }
+
+        viewLink.href = 'ticket-detail.html?id=' + encodeURIComponent(ticketId);
+
+        try {
+          var response = await fetch('/api/tickets/' + encodeURIComponent(ticketId));
+          var result = await response.json();
+
+          if (!response.ok || !result.success || !result.ticket) {
+            throw new Error(result.message || 'Unable to retrieve the created ticket.');
+          }
+
+          var ticket = result.ticket;
+          reference.textContent = ticket.ticket_number || ('TKT-' + ticket.id);
+          email.textContent = ticket.email || '—';
+          type.textContent = ticket.type || '—';
+          status.textContent = ticket.status || '—';
+          createdAt.textContent = formatDate(ticket.created_at);
+          statusBadge.textContent = ticket.status || 'Open';
+          statusBadge.className = 'badge ' +
+            (ticket.status === 'Resolved' ? 'badge-ok' :
+             ticket.status === 'Closed' ? 'badge-closed' :
+             ticket.status === 'Open' ? 'badge-open' : 'badge-progress');
+          document.title = (ticket.ticket_number || ('TKT-' + ticket.id)) + ' · MSR Console';
+        } catch (error) {
+          showError(error.message || 'Unable to retrieve the created ticket.');
+        }
+      }
+
+      loadCreatedTicket();
+    })();
+  </script>
 </body>
 </html>
